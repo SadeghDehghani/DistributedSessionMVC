@@ -1,0 +1,54 @@
+﻿@model List<DistributedSessionMVC.ViewModels.SessionCacheViewModel>
+@{
+    ViewData["Title"] = "Session Viewer";
+
+}
+
+<h2 class="mb-4">🗂️ Session Viewer (DistributedCache)</h2>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Session Id</th>
+            <th>Expires At (UTC)</th>
+            <th>Sliding</th>
+            <th>Absolute</th>
+            <th>Size</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr class="@(s.IsExpired ? "table-danger" : "")">
+                <td style="max-width:300px; word-break:break-all">
+                    @s.Id
+                </td>
+                <td>@s.ExpiresAtTime</td>
+                <td>@s.SlidingExpiration</td>
+                <td>@s.AbsoluteExpiration</td>
+                <td>@($"{s.SizeInBytes:N0} bytes")</td>
+                <td>
+                    @if (s.IsExpired)
+                    {
+                        <span class="badge bg-danger">Expired</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                </td>
+                <td>
+                    <form method="post" asp-action="Delete">
+                        <input type="hidden" name="id" value="@s.Id" />
+                        <button class="btn btn-sm btn-danger"
+                                onclick="return confirm('Delete this session?')">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
